@@ -30,13 +30,12 @@
       background-color: #000000;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.45;
-      /* Bezpieczna strefa wpisana w okrągłą tarczę zegarka (rys zegarka) */
-      padding-top: max(17vh, 58px);
-      padding-bottom: max(40vh, 140px);
-      padding-left: max(13vw, 44px);
-      padding-right: max(13vw, 44px);
+      padding-top: max(18vh, env(safe-area-inset-top, 18vh));
+      padding-bottom: max(36vh, env(safe-area-inset-bottom, 36vh));
+      padding-left: max(8vw, env(safe-area-inset-left, 8vw));
+      padding-right: max(8vw, env(safe-area-inset-right, 8vw));
       user-select: text;
       -webkit-user-select: text;
       text-align: center;
@@ -45,8 +44,7 @@
     }
 
     .watch-container {
-      width: 100%;
-      max-width: 252px;
+      max-width: 315px;
       margin: 0 auto;
       text-align: left;
     }
@@ -54,7 +52,7 @@
     /* Wcięcia list, żeby myślniki i 1. 2. 3. nie wystawały w lewo poza kontener */
     ul, ol {
       padding-left: 20px !important;
-      margin: 4px 0 4px 4px !important;
+      margin: 4px 0 4px 3px !important;
       list-style-position: outside;
     }
     li {
@@ -103,10 +101,10 @@
       background: #000000;
       border: 1px solid #1e293b;
       border-radius: 999px;
-      padding: 4px 11px;
-      margin: 0 auto 8px auto;
-      font-size: 10px;
-      max-width: 245px;
+      padding: 5px 12px;
+      margin: 0 auto 9px auto;
+      font-size: 10.5px;
+      max-width: 265px;
     }
     .status-indicator {
       display: flex;
@@ -264,8 +262,8 @@
     .full-task {
       background: #000000;
       border: 1.5px solid #1e293b;
-      border-radius: 16px;
-      padding: 10px 10px 10px 12px;
+      border-radius: 14px;
+      padding: 12px 10px 12px 12px;
       margin-bottom: 16px;
       overflow-wrap: break-word;
     }
@@ -278,14 +276,14 @@
       padding-bottom: 6px;
     }
     .task-header-num {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 900;
       color: #38bdf8;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .task-title {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #ffffff;
       margin-bottom: 8px;
@@ -332,23 +330,23 @@
 
     .calc-step {
       background: #000000;
-      border-left: 3px solid #0284c7;
+      border-left: 3.5px solid #0284c7;
       border-top: 1px solid #111827;
       border-right: 1px solid #111827;
       border-bottom: 1px solid #111827;
-      border-radius: 8px;
-      padding: 8px 9px 8px 11px;
-      margin: 8px 0;
-      font-size: 11.5px;
+      border-radius: 6px;
+      padding: 9px 10px 9px 12px;
+      margin: 10px 0;
+      font-size: 12.5px;
       line-height: 1.45;
       overflow-wrap: break-word;
     }
     .step-num {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #38bdf8;
       text-transform: uppercase;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       letter-spacing: 0.4px;
     }
 
@@ -767,38 +765,71 @@
            .replace(/\\Delta/g, "Δ").replace(/\\alpha/g, "α").replace(/\\beta/g, "β")
            .replace(/\\gamma/g, "γ").replace(/\\omega/g, "ω").replace(/\\Omega/g, "Ω")
            .replace(/\\pi(?![a-zA-Z])/g, "π").replace(/\\mu(?![a-zA-Z])/g, "μ");
-      // Najpierw usuń \text{...} wewnątrz indeksów dolnych/górnych
       for (let i = 0; i < 3; i++) {
-        s = s.replace(/([_^])\{\s*\\text\{([^{}]*)\}\s*\}/g, "$1{$2}");
+        s = s.replace(/([_^])\{\s*\\(?:text|mathrm|textbf)\{([^{}]*)\}\s*\}/g, "$1{$2}");
       }
       s = s.replace(/_\{([^{}]*)\}/g, "<sub>$1</sub>");
       s = s.replace(/\^\{([^{}]*)\}/g, "<sup>$1</sup>");
       for (let i = 0; i < 3; i++) {
-        s = s.replace(/\\text\{([^{}]*)\}/g, "$1");
+        s = s.replace(/\\(?:text|mathrm|textbf)\{([^{}]*)\}/g, "$1");
       }
       s = s.replace(/\\([a-zA-Z]+)\s*/g, "$1 ").replace(/[{}]/g, "");
       return s.replace(/\s+/g, " ").trim();
     }
 
+    function normalizeLatexBlock(inner, isDisplay) {
+      // Usuń otoczki \begin{aligned}...\end{aligned}, \begin{array}...\end{array} itp. przy tekście
+      let cleaned = inner
+        .replace(/\\begin\{(?:aligned|align\*?|array|cases|gathered)\}(?:\{[^{}]*\})?/g, "")
+        .replace(/\\end\{(?:aligned|align\*?|array|cases|gathered)\}/g, "")
+        .replace(/\s*&\s*/g, " ");
+      const hasComplexMath = /\\(?:frac|dfrac|int|sum|prod|sqrt|lim|matrix|binom|left|right|vec|overline|underline)/.test(cleaned);
+      const hasTextOrLines = /\\text\{|\\mathrm\{|\\textbf\{|\\\\/.test(cleaned);
+      if (hasComplexMath || !hasTextOrLines) return null;
+
+      // Jeśli to pojedynczy $...$ bardzo krótki bez spacji w \text{}, np. $\text{PKB}_{\text{baz}}$, zostaw dla KaTeX
+      if (!isDisplay && cleaned.length < 24 && !cleaned.includes("\\\\")) {
+        return null;
+      }
+
+      const lines = cleaned.split(/\\\\/).map(formatTextHeavyLatexLine).filter(Boolean);
+      if (!lines.length) return null;
+      if (lines.length === 1 && !isDisplay) {
+        return lines[0];
+      }
+      return lines.map(l => `<div class="res-line">${l}</div>`).join("");
+    }
+
     function normalizeResultBoxes() {
       document.querySelectorAll("#solutionsContainer .result-val").forEach(el => {
         if (el.dataset.normalized === "1") return;
-        const raw = el.innerHTML;
-        if (raw.includes("$$")) {
-          const updated = raw.replace(/\$\$([\s\S]*?)\$\$/g, (full, inner) => {
-            const hasComplexMath = /\\(?:frac|dfrac|int|sum|prod|sqrt|lim|begin|matrix|binom|left|right|vec|overline|underline)/.test(inner);
-            const hasTextOrLines = /\\text\{|\\\\/.test(inner);
-            if (!hasComplexMath && hasTextOrLines) {
-              const lines = inner.split(/\\\\/).map(formatTextHeavyLatexLine).filter(Boolean);
-              if (lines.length) {
-                return lines.map(l => `<div class="res-line">${l}</div>`).join("");
-              }
-            }
-            return full;
-          });
-          if (updated !== raw) {
-            el.innerHTML = updated;
+        let raw = el.innerHTML;
+        let changed = false;
+
+        // 1. Bloki $$...$$ oraz \[...\]
+        raw = raw.replace(/\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]/g, (full, g1, g2) => {
+          const inner = (g1 !== undefined ? g1 : g2) || "";
+          const rep = normalizeLatexBlock(inner, true);
+          if (rep !== null) {
+            changed = true;
+            return rep;
           }
+          return full;
+        });
+
+        // 2. Pojedyncze linie $...$ oraz \(...\) z długim tekstem w \text{...}
+        raw = raw.replace(/\$([^$\n]+?)\$|\\\(([\s\S]*?)\\\)/g, (full, g1, g2) => {
+          const inner = (g1 !== undefined ? g1 : g2) || "";
+          const rep = normalizeLatexBlock(inner, false);
+          if (rep !== null) {
+            changed = true;
+            return rep;
+          }
+          return full;
+        });
+
+        if (changed) {
+          el.innerHTML = raw;
         }
         el.dataset.normalized = "1";
       });
