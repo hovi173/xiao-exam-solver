@@ -18,7 +18,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --prefer-binary -r requirements.txt
 
 COPY . /app
-RUN mkdir -p /app/final_photos /app/captured_photos
+RUN mkdir -p /app/final_photos /app/captured_photos /app/note_attachments
 
 EXPOSE 5000
 

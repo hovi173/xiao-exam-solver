@@ -3,3 +3,7 @@ __pycache__/
 .env
 ai_mode.json
 latest_solution.json
+note_state.json
+note_attachments/
+final_photos/*.jpg
+captured_photos/*.jpg

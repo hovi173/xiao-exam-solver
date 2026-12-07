@@ -13,12 +13,8 @@ services:
         value: 5000
       - key: HOST
         value: 0.0.0.0
-      - key: MOCK_MODE
-        value: "false"
       - key: AI_ENABLED
         value: "true"
-      - key: OCR_MODEL
-        value: "claude-haiku-5-5"
       - key: SOLVER_MODEL
         value: "claude-opus-5-5"
       - key: ROTATE_180

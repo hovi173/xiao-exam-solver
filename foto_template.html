@@ -307,18 +307,134 @@
     }
 
     .btn-lock {
+      position: relative;
       background: #0f172a;
       border: 1px solid #1e293b;
       color: #64748b;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      font-size: 12px;
+      font-size: 13px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
+    .btn-lock.note-active {
+      border-color: #38bdf8;
+      background: #082f49;
+      color: #f8fafc;
+    }
+    .note-dot {
+      display: none;
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 1.5px solid #000;
+    }
+    .btn-lock.note-active .note-dot {
+      display: block;
+    }
+    .btn-lock.stop-btn {
+      border-color: #7f1d1d;
+      background: #1f0707;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #090d16;
+      border: 1.5px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      color: #f8fafc;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-sub { font-size: 12px; color: #94a3b8; margin-bottom: 12px; line-height: 1.4; }
+    .note-textarea {
+      width: 100%;
+      min-height: 96px;
+      background: #000;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #f8fafc;
+      padding: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    .file-pick-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px dashed #38bdf8;
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .attached-file-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #082f49;
+      border: 1px solid #0284c7;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: #e0f2fe;
+      margin-bottom: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-modal {
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+    }
+    .btn-modal.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-modal.danger { background: #dc2626; border-color: #f87171; color: #fff; }
 
     /* PRZYCISK DODAJ ZDJĘCIE (NATYWNY WYBÓR IPHONE: APARAT / BIBLIOTEKA / PLIK) */
     .add-photo-label {
@@ -544,6 +660,10 @@
           <button type="button" id="aiToggleBtn" class="btn-ai-pill" onclick="toggleAiMode()">
             📷 Test (0 zł)
           </button>
+          <button type="button" id="fotoNoteBtn" class="btn-lock" title="Notatka / PDF dla AI" onclick="openNoteModal()">
+            📝<span class="note-dot"></span>
+          </button>
+          <button type="button" class="btn-lock stop-btn" title="Wyczyść konwersację" onclick="openStopModal()">🛑</button>
           <button type="button" class="btn-lock" title="Zablokuj ten telefon" onclick="lockPhone()">🔒</button>
         </div>
       </div>
@@ -583,9 +703,49 @@
 
       <nav class="footer-links">
         <a href="/watch">⌚ Widok zegarka (/watch)</a>
-        <a href="/test">🔬 Laboratorium (/test)</a>
       </nav>
     </main>
+
+    <!-- MODAL NOTATKI 📝 -->
+    <div id="noteModal" class="modal-backdrop" onclick="if(event.target===this)closeNoteModal()">
+      <div class="modal-card">
+        <div class="modal-title">
+          <span>📝 Notatka / PDF dla AI</span>
+          <button type="button" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;" onclick="closeNoteModal()">✕</button>
+        </div>
+        <div class="modal-sub">Wpisany prompt i załączony plik PDF/zdjęcie będą wysyłane do Claude Opusa razem z każdym zdjęciem z płytki i telefonu.</div>
+
+        <textarea id="notePromptInput" class="note-textarea" placeholder="Np. Rozwiązuj metodą operatorową bez j, pisz krótko jak na wykładzie..."></textarea>
+
+        <div id="attachedFilePill" class="attached-file-pill">
+          <span id="attachedFileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <button type="button" style="background:none;border:none;color:#fca5a5;font-weight:800;cursor:pointer;" onclick="markRemoveAttachment()">✕</button>
+        </div>
+
+        <label for="noteFileInput" class="file-pick-label">📎 Załącz PDF / zdjęcie / TXT</label>
+        <input id="noteFileInput" type="file" accept=".pdf,application/pdf,image/*,.txt,.md" style="display:none;" onchange="onNoteFileChosen(this)">
+
+        <div id="noteSaveStatus" style="font-size:11.5px;color:#34d399;min-height:16px;"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-modal" onclick="clearWholeNote()">Wyczyść</button>
+          <button type="button" class="btn-modal" onclick="closeNoteModal()">Zamknij</button>
+          <button type="button" id="btnSaveNote" class="btn-modal primary" onclick="saveNote()">Zapisz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL POTWIERDZENIA STOP 🛑 -->
+    <div id="stopModal" class="modal-backdrop" onclick="if(event.target===this)closeStopModal()">
+      <div class="modal-card" style="text-align:center;">
+        <div class="modal-title" style="justify-content:center;color:#fca5a5;">🛑 Wyczyścić konwersację?</div>
+        <div class="modal-sub">Usunie wszystkie zadania z ekranu i zacznie od czystej kartki.<br><span style="color:#64748b;">(Notatka 📝 zostaje zachowana).</span></div>
+        <div class="modal-actions" style="justify-content:center;">
+          <button type="button" class="btn-modal" onclick="closeStopModal()">Anuluj</button>
+          <button type="button" id="btnConfirmStop" class="btn-modal danger" onclick="confirmClearSession()">🛑 Wyczyść</button>
+        </div>
+      </div>
+    </div>
 
   </div>
 
@@ -797,6 +957,7 @@
 
     function enterUnlockedMode() {
       showSection("captureView");
+      loadCachedSessionOnPhone();
       checkLatestSolution();
       scheduleNextPoll();
     }
@@ -914,10 +1075,10 @@
 
         if (navigator.vibrate) try { navigator.vibrate([45, 40, 45]); } catch (e) {}
         metaTitle.textContent = "✅ Wysłano jak z kamerki!";
-        metaSub.textContent = `${data.width}×${data.height} · ${data.ai_enabled ? "AI analizuje (Haiku → Opus)" : "Tryb Test Kadru (0 zł)"}`;
+        metaSub.textContent = `${data.width}×${data.height} · ${data.ai_enabled ? "Claude Opus rozwiązuje" : "Tryb Test Kadru (0 zł)"}`;
 
         currentStatus = "processing";
-        setTopStatus("waiting", "1/4 Odbieranie klatki...");
+        setTopStatus("waiting", "1/2: Odbieranie zdjęcia...");
         setTimeout(checkLatestSolution, 250);
       } catch (err) {
         metaTitle.textContent = "⚠️ Błąd wysyłania";
@@ -989,6 +1150,209 @@
       }
     }
 
+    const SESSION_STORAGE_KEY = "xiao_watch_session_v2";
+    const NOTE_BACKUP_KEY = "xiao_note_backup_v2";
+    let lastClearEpoch = 0;
+    let pendingNoteFile = null;
+    let pendingRemoveFile = false;
+    let noteRestoredThisBoot = "";
+
+    function loadCachedSessionOnPhone() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.clear_epoch) lastClearEpoch = Number(parsed.clear_epoch) || 0;
+        if (parsed && parsed.html) {
+          lastSolutionHash = parsed.hash || "";
+          document.getElementById("solutionBox").innerHTML = parsed.html;
+          if (parsed.time) document.getElementById("solutionTime").textContent = parsed.time;
+          setTimeout(renderMath, 150);
+        }
+      } catch (e) {}
+    }
+
+    function updateNoteIndicator(active) {
+      const btn = document.getElementById("fotoNoteBtn");
+      if (!btn) return;
+      if (active) btn.classList.add("note-active");
+      else btn.classList.remove("note-active");
+    }
+
+    async function openNoteModal() {
+      pendingNoteFile = null;
+      pendingRemoveFile = false;
+      document.getElementById("noteFileInput").value = "";
+      document.getElementById("noteSaveStatus").textContent = "";
+      document.getElementById("noteModal").classList.add("open");
+      try {
+        const res = await fetch("/api/note?t=" + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("notePromptInput").value = data.prompt || "";
+          renderAttachmentPill(data.has_file ? data.filename : "", data.file_size || 0);
+          updateNoteIndicator(data.active);
+        }
+      } catch (e) {}
+    }
+
+    function closeNoteModal() {
+      document.getElementById("noteModal").classList.remove("open");
+    }
+
+    function renderAttachmentPill(filename, bytes) {
+      const pill = document.getElementById("attachedFilePill");
+      const nameEl = document.getElementById("attachedFileName");
+      if (filename) {
+        const kb = bytes ? ` (${Math.max(1, Math.round(bytes / 1024))} KB)` : "";
+        nameEl.textContent = "📄 " + filename + kb;
+        pill.style.display = "flex";
+      } else {
+        nameEl.textContent = "";
+        pill.style.display = "none";
+      }
+    }
+
+    function onNoteFileChosen(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      pendingNoteFile = file;
+      pendingRemoveFile = false;
+      renderAttachmentPill(file.name, file.size);
+      document.getElementById("noteSaveStatus").textContent = "Wybrano plik - kliknij Zapisz.";
+    }
+
+    function markRemoveAttachment() {
+      pendingNoteFile = null;
+      pendingRemoveFile = true;
+      document.getElementById("noteFileInput").value = "";
+      renderAttachmentPill("", 0);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveNote() {
+      const btn = document.getElementById("btnSaveNote");
+      const msg = document.getElementById("noteSaveStatus");
+      const promptVal = document.getElementById("notePromptInput").value || "";
+      btn.disabled = true;
+      msg.style.color = "#34d399";
+      msg.textContent = "Zapisywanie...";
+      try {
+        const payload = { prompt: promptVal, remove_file: pendingRemoveFile };
+        if (pendingNoteFile) {
+          payload.file_b64 = await fileToBase64(pendingNoteFile);
+          payload.filename = pendingNoteFile.name;
+          payload.mime_type = pendingNoteFile.type || "application/octet-stream";
+        }
+        const res = await fetch("/api/note", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || data.ok === false) throw new Error(data.message || ("HTTP " + res.status));
+        updateNoteIndicator(data.active);
+        renderAttachmentPill(data.has_file ? data.filename : "", data.file_size || 0);
+        pendingNoteFile = null;
+        pendingRemoveFile = false;
+
+        try {
+          if (!payload.file_b64 || payload.file_b64.length < 3500000) {
+            const prev = JSON.parse(localStorage.getItem(NOTE_BACKUP_KEY) || "{}");
+            localStorage.setItem(NOTE_BACKUP_KEY, JSON.stringify({
+              prompt: promptVal,
+              file_b64: payload.remove_file ? "" : (payload.file_b64 || prev.file_b64 || ""),
+              filename: payload.remove_file ? "" : (payload.filename || prev.filename || ""),
+              mime_type: payload.remove_file ? "" : (payload.mime_type || prev.mime_type || "")
+            }));
+          }
+        } catch (e) {}
+
+        msg.textContent = "Zapisano!";
+        setTimeout(closeNoteModal, 450);
+      } catch (err) {
+        msg.style.color = "#f87171";
+        msg.textContent = "Błąd: " + (err.message || "nie zapisano");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function clearWholeNote() {
+      try {
+        await fetch("/api/note/clear", { method: "POST" });
+        try { localStorage.removeItem(NOTE_BACKUP_KEY); } catch (e) {}
+        document.getElementById("notePromptInput").value = "";
+        pendingNoteFile = null;
+        pendingRemoveFile = false;
+        renderAttachmentPill("", 0);
+        updateNoteIndicator(false);
+        document.getElementById("noteSaveStatus").textContent = "Wyczyszczono notatkę.";
+      } catch (e) {}
+    }
+
+    async function maybeRestoreNoteAfterReboot(serverBootId, serverNoteActive) {
+      if (serverNoteActive || !serverBootId || noteRestoredThisBoot === serverBootId) return;
+      noteRestoredThisBoot = serverBootId;
+      try {
+        const raw = localStorage.getItem(NOTE_BACKUP_KEY);
+        if (!raw) return;
+        const backup = JSON.parse(raw);
+        if (!backup || (!backup.prompt && !backup.file_b64)) return;
+        const res = await fetch("/api/note", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(backup)
+        });
+        if (res.ok) {
+          const d = await res.json();
+          updateNoteIndicator(d.active);
+        }
+      } catch (e) {}
+    }
+
+    function openStopModal() {
+      document.getElementById("stopModal").classList.add("open");
+    }
+
+    function closeStopModal() {
+      document.getElementById("stopModal").classList.remove("open");
+    }
+
+    async function confirmClearSession() {
+      const btn = document.getElementById("btnConfirmStop");
+      btn.disabled = true;
+      btn.textContent = "Czyszczenie...";
+      try {
+        const res = await fetch("/api/clear", { method: "POST" });
+        const d = await res.json();
+        lastClearEpoch = Number(d.clear_epoch) || Date.now();
+        lastSolutionHash = "cleared_" + lastClearEpoch;
+        try {
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+            html: "", hash: lastSolutionHash, time: "", clear_epoch: lastClearEpoch
+          }));
+        } catch (e) {}
+        document.getElementById("solutionBox").innerHTML =
+          '<div class="idle-hint-box">Wyczyszczono. Dodaj nowe zdjęcie powyżej.</div>';
+        document.getElementById("solutionTime").textContent = d.time || "--:--:--";
+        setTopStatus("", "Wyczyszczono");
+        closeStopModal();
+      } catch (e) {
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🛑 Wyczyść";
+      }
+    }
+
     async function checkLatestSolution() {
       if (document.getElementById("captureView").style.display !== "flex") return;
       try {
@@ -996,30 +1360,44 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
-        if (data.ai_enabled !== undefined) {
-          updateAiButton(data.ai_enabled);
+        if (data.ai_enabled !== undefined) updateAiButton(data.ai_enabled);
+        if (data.note) {
+          updateNoteIndicator(data.note.active);
+          maybeRestoreNoteAfterReboot(data.server_boot_id, data.note.active);
         }
-        document.getElementById("solutionTime").textContent = data.time || "--:--:--";
+
+        if (data.clear_epoch && Number(data.clear_epoch) > lastClearEpoch) {
+          lastClearEpoch = Number(data.clear_epoch);
+          lastSolutionHash = data.hash || ("cleared_" + lastClearEpoch);
+          try {
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+              html: "", hash: lastSolutionHash, time: "", clear_epoch: lastClearEpoch
+            }));
+          } catch (e) {}
+          document.getElementById("solutionBox").innerHTML =
+            '<div class="idle-hint-box">Wyczyszczono. Dodaj nowe zdjęcie powyżej.</div>';
+          setTopStatus("", "Wyczyszczono");
+          return;
+        }
 
         currentStatus = data.status || "idle";
         if (data.status === "processing") {
-          setTopStatus("waiting", data.stage_text || "Przetwarzanie...");
-        } else if (data.status === "ready") {
+          setTopStatus("waiting", data.stage_text || "Claude Opus rozwiązuje...");
+        } else if (data.status === "ready" && data.html) {
+          document.getElementById("solutionTime").textContent = data.time || "--:--:--";
           setTopStatus("", "Gotowy · Odebrano " + (data.time || ""));
           if (data.hash && data.hash !== lastSolutionHash) {
             lastSolutionHash = data.hash;
-            if (data.html) {
-              document.getElementById("solutionBox").innerHTML = data.html;
-              renderMath();
-            }
+            document.getElementById("solutionBox").innerHTML = data.html;
+            try {
+              localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+                html: data.html, hash: data.hash, time: data.time || "", clear_epoch: data.clear_epoch || lastClearEpoch
+              }));
+            } catch (e) {}
+            renderMath();
           }
-        } else if (data.status === "cleared") {
-          setTopStatus("", "Wyczyszczono");
-          if (data.hash !== lastSolutionHash) {
-            lastSolutionHash = data.hash;
-            document.getElementById("solutionBox").innerHTML =
-              '<div class="idle-hint-box">Historia wyczyszczona. Dodaj nowe zdjęcie powyżej.</div>';
-          }
+        } else {
+          setTopStatus("", "Gotowy do zdjęcia");
         }
       } catch (err) {
         setTopStatus("offline", "Brak połączenia");
