@@ -20,28 +20,46 @@
     html {
       scroll-behavior: smooth;
       background-color: #000000;
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar {
+      display: none;
     }
 
     body {
       background-color: #000000;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1.45;
-      padding-top: max(18vh, env(safe-area-inset-top, 18vh));
-      padding-bottom: max(36vh, env(safe-area-inset-bottom, 36vh));
-      padding-left: max(8vw, env(safe-area-inset-left, 8vw));
-      padding-right: max(8vw, env(safe-area-inset-right, 8vw));
+      /* Bezpieczna strefa wpisana w okrągłą tarczę zegarka (rys zegarka) */
+      padding-top: max(17vh, 58px);
+      padding-bottom: max(40vh, 140px);
+      padding-left: max(13vw, 44px);
+      padding-right: max(13vw, 44px);
       user-select: text;
       -webkit-user-select: text;
       text-align: center;
       overflow-x: hidden;
+      scrollbar-width: none;
     }
 
     .watch-container {
-      max-width: 315px;
+      width: 100%;
+      max-width: 252px;
       margin: 0 auto;
       text-align: left;
+    }
+
+    /* Wcięcia list, żeby myślniki i 1. 2. 3. nie wystawały w lewo poza kontener */
+    ul, ol {
+      padding-left: 20px !important;
+      margin: 4px 0 4px 4px !important;
+      list-style-position: outside;
+    }
+    li {
+      margin-bottom: 4px;
+      padding-left: 2px;
     }
 
     /* PASEK 1: WSKAŹNIK STANU KAMERY (PASYWNY, BEZ OTWIERANIA WIZJERA) */
@@ -85,10 +103,10 @@
       background: #000000;
       border: 1px solid #1e293b;
       border-radius: 999px;
-      padding: 5px 12px;
-      margin: 0 auto 9px auto;
-      font-size: 10.5px;
-      max-width: 265px;
+      padding: 4px 11px;
+      margin: 0 auto 8px auto;
+      font-size: 10px;
+      max-width: 245px;
     }
     .status-indicator {
       display: flex;
@@ -246,9 +264,10 @@
     .full-task {
       background: #000000;
       border: 1.5px solid #1e293b;
-      border-radius: 14px;
-      padding: 12px 10px;
+      border-radius: 16px;
+      padding: 10px 10px 10px 12px;
       margin-bottom: 16px;
+      overflow-wrap: break-word;
     }
     .task-top-bar {
       display: flex;
@@ -259,14 +278,14 @@
       padding-bottom: 6px;
     }
     .task-header-num {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       color: #38bdf8;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .task-title {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #ffffff;
       margin-bottom: 8px;
@@ -313,29 +332,31 @@
 
     .calc-step {
       background: #000000;
-      border-left: 3.5px solid #0284c7;
+      border-left: 3px solid #0284c7;
       border-top: 1px solid #111827;
       border-right: 1px solid #111827;
       border-bottom: 1px solid #111827;
-      border-radius: 6px;
-      padding: 9px 10px;
-      margin: 10px 0;
-      font-size: 12.5px;
+      border-radius: 8px;
+      padding: 8px 9px 8px 11px;
+      margin: 8px 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      overflow-wrap: break-word;
     }
     .step-num {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       color: #38bdf8;
       text-transform: uppercase;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       letter-spacing: 0.4px;
     }
 
     .katex-display {
-      margin: 8px 0 !important;
+      margin: 6px 0 !important;
       overflow-x: auto !important;
       overflow-y: hidden !important;
-      padding: 6px 3px !important;
+      padding: 4px 2px !important;
       -webkit-overflow-scrolling: touch !important;
       max-width: 100% !important;
       scrollbar-width: none;
@@ -344,12 +365,14 @@
       display: none;
     }
     .katex {
-      font-size: 1.08em !important;
+      font-size: 1.0em !important;
+      line-height: 1.35 !important;
       color: #ffffff !important;
+      white-space: nowrap !important;
     }
     .katex-display > .katex {
-      white-space: normal;
       text-align: left;
+      display: inline-block;
     }
     .katex .mathnormal, .katex .mord.mathnormal {
       color: #38bdf8 !important;
@@ -374,44 +397,46 @@
     .result-box {
       background: #000000;
       border: 2px solid #fbbf24;
-      border-radius: 12px;
-      padding: 10px;
-      margin: 14px 0 8px 0;
-      text-align: center;
+      border-radius: 16px;
+      padding: 9px 10px 9px 13px;
+      margin: 4px 0 12px 0;
+      text-align: left;
     }
     .result-label {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
       color: #fbbf24;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      text-align: center;
     }
     .result-val {
-      font-size: 15.5px;
-      font-weight: 900;
+      font-size: 11.5px;
+      font-weight: 600;
       color: #ffffff;
-      margin: 6px 0;
-    }
-    .result-val {
+      margin: 4px 0;
       text-align: left;
-      font-size: 12.5px !important;
-      line-height: 1.4;
-      overflow-wrap: anywhere;
+      line-height: 1.48;
+      overflow-wrap: break-word;
       word-break: break-word;
       white-space: normal;
+      overflow-x: auto;
+    }
+    .res-line, .result-val > div, .result-val > p {
+      margin-bottom: 5px;
+      padding-left: 8px;
+      text-indent: 0;
+    }
+    .res-line:last-child, .result-val > div:last-child, .result-val > p:last-child {
+      margin-bottom: 0;
     }
     .result-val .katex {
-      font-size: 1em !important;
-      white-space: normal !important;
+      font-size: 0.96em !important;
     }
     .result-val .katex-display {
       overflow-x: auto !important;
       text-align: left !important;
-    }
-    .result-val .katex .base {
-      white-space: normal !important;
-      width: auto !important;
     }
     .result-check {
       background: #000000;
@@ -731,7 +756,54 @@
     // =========================================================================
     // RENDEROWANIE WZORÓW KATEX
     // =========================================================================
-    // Przenosi ramkę WYNIK KOŃCOWY na samą górę każdego zadania
+    // Przenosi ramkę WYNIK KOŃCOWY na samą górę każdego zadania oraz rozbija długie \text{} w $$...$$ na czytelne linie
+    function formatTextHeavyLatexLine(line) {
+      let s = line.trim();
+      s = s.replace(/\\(?:,|;|quad|qquad|!)\s*/g, " ").replace(/\\ /g, " ");
+      s = s.replace(/\^\{\s*\\circ\s*\}/g, "°").replace(/\^\\circ/g, "°");
+      s = s.replace(/\\cdot/g, "·").replace(/\\approx/g, "≈").replace(/\\implies/g, "⇒")
+           .replace(/\\Rightarrow/g, "⇒").replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
+           .replace(/\\neq/g, "≠").replace(/\\pm/g, "±").replace(/\{\,\}/g, ",")
+           .replace(/\\Delta/g, "Δ").replace(/\\alpha/g, "α").replace(/\\beta/g, "β")
+           .replace(/\\gamma/g, "γ").replace(/\\omega/g, "ω").replace(/\\Omega/g, "Ω")
+           .replace(/\\pi(?![a-zA-Z])/g, "π").replace(/\\mu(?![a-zA-Z])/g, "μ");
+      // Najpierw usuń \text{...} wewnątrz indeksów dolnych/górnych
+      for (let i = 0; i < 3; i++) {
+        s = s.replace(/([_^])\{\s*\\text\{([^{}]*)\}\s*\}/g, "$1{$2}");
+      }
+      s = s.replace(/_\{([^{}]*)\}/g, "<sub>$1</sub>");
+      s = s.replace(/\^\{([^{}]*)\}/g, "<sup>$1</sup>");
+      for (let i = 0; i < 3; i++) {
+        s = s.replace(/\\text\{([^{}]*)\}/g, "$1");
+      }
+      s = s.replace(/\\([a-zA-Z]+)\s*/g, "$1 ").replace(/[{}]/g, "");
+      return s.replace(/\s+/g, " ").trim();
+    }
+
+    function normalizeResultBoxes() {
+      document.querySelectorAll("#solutionsContainer .result-val").forEach(el => {
+        if (el.dataset.normalized === "1") return;
+        const raw = el.innerHTML;
+        if (raw.includes("$$")) {
+          const updated = raw.replace(/\$\$([\s\S]*?)\$\$/g, (full, inner) => {
+            const hasComplexMath = /\\(?:frac|dfrac|int|sum|prod|sqrt|lim|begin|matrix|binom|left|right|vec|overline|underline)/.test(inner);
+            const hasTextOrLines = /\\text\{|\\\\/.test(inner);
+            if (!hasComplexMath && hasTextOrLines) {
+              const lines = inner.split(/\\\\/).map(formatTextHeavyLatexLine).filter(Boolean);
+              if (lines.length) {
+                return lines.map(l => `<div class="res-line">${l}</div>`).join("");
+              }
+            }
+            return full;
+          });
+          if (updated !== raw) {
+            el.innerHTML = updated;
+          }
+        }
+        el.dataset.normalized = "1";
+      });
+    }
+
     function moveResultsToTop() {
       document.querySelectorAll("#solutionsContainer .full-task").forEach(task => {
         const box = task.querySelector(".result-box");
@@ -739,6 +811,7 @@
           task.insertBefore(box, task.firstElementChild);
         }
       });
+      normalizeResultBoxes();
     }
 
     function renderMath() {

@@ -325,10 +325,17 @@ ZASADY FORMATOWANIA DLA SMARTWATCHA (AMOLED):
    - W tekście: $ ... $
    - Zawsze czytelne ułamki: \\frac{a}{b}, jednostki: \\text{V}, \\text{A}, \\text{s}, całki: \\int ... dx.
 4. Jeśli zadanie dotyczy obwodu, belki, wykresu przebiegu, geometrii lub układu, ZAWSZE wygeneruj czytelny, profesjonalny wykres lub schemat wektorowy inline <svg viewBox="..." xmlns="http://www.w3.org/2000/svg"> w opakowaniu <div class="schematic-box"><div class="schematic-tag">...</div><svg ...>...</svg></div> z ciemnym tłem (#000000) i jasnymi liniami (#38bdf8, #10b981, #fbbf24).
-5. Każdy krok obliczeń zamknij w <div class="calc-step"><div class="step-num">Krok ...</div>...</div>.
-6. Zamknij każde zadanie w tagu <article class="full-task">. Ramka wyniku końcowego MUSI być PIERWSZYM elementem wewnątrz article (na samej górze, przed krokami):
-   <div class="result-box"><div class="result-label">WYNIK KOŃCOWY</div><div class="result-val">...</div></div>.
-7. W result-val pisz KRÓTKO (ekran zegarka ma ~280px szerokości). Odpowiedzi tekstowe pisz zwykłym tekstem (NIE w $$...$$ i NIE w \\text{}), każdą pozycję w osobnej linii <div>. Wzory tylko krótkie, inline $...$. Nigdy nie wkładaj długich zdań do LaTeX-a.
+5. Każdy krok obliczeń zamknij w <div class="calc-step"><div class="step-num">Krok ...</div>...</div>. Listy wypunktowane i numerowane twórz standardowo przez <ul><li>...</li></ul> albo <ol><li>...</li></ol>, albo w osobnych liniach <div>.
+6. Zamknij każde zadanie w tagu <article class="full-task">. Ramka wyniku końcowego MUSI być PIERWSZYM elementem wewnątrz article (na samej górze, zaraz pod otwarciem <article class="full-task">, przed krokami i przed tytułem):
+   <div class="result-box"><div class="result-label">WYNIK KOŃCOWY</div><div class="result-val">...</div></div>
+7. ZASADY DLA <div class="result-val"> (EKRAN OKRĄGŁEGO ZEGARKA ~250px SZEROKOŚCI):
+   - Pisz BARDZO ZWIĘŹLE (krótkie hasła/wyniki mieszczące się w 28-32 znakach w linii).
+   - Każda pozycja w osobnej linii: <div class="res-line">...</div>.
+   - ZAKAZ używania $$...$$ oraz \\text{...} do całych zdań lub list odpowiedzi w result-val! Słowa pisz ZWYKŁYM tekstem HTML, a znaków $...$ używaj WYŁĄCZNIE do pojedynczych krótkich symboli lub wzorów (np. $\\text{PKB}_{\\text{baz}} = \\text{PKB}_{\\text{ryn}} - \\text{pod.}$ albo $x = 5\\text{ A}$).
+   - Przykład poprawnego result-val:
+     <div class="result-line">1) inflacja = wzrost cen</div>
+     <div class="res-line">2) $I^{\\circ}$ NBP, $II^{\\circ}$ komerc.</div>
+     <div class="res-line">5) $\\text{PKB}_{\\text{baz}} = \\text{PKB}_{\\text{ryn}} - T_{\\text{pośr}}$</div>
 """
 
 
