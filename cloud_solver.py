@@ -326,8 +326,9 @@ ZASADY FORMATOWANIA DLA SMARTWATCHA (AMOLED):
    - Zawsze czytelne ułamki: \\frac{a}{b}, jednostki: \\text{V}, \\text{A}, \\text{s}, całki: \\int ... dx.
 4. Jeśli zadanie dotyczy obwodu, belki, wykresu przebiegu, geometrii lub układu, ZAWSZE wygeneruj czytelny, profesjonalny wykres lub schemat wektorowy inline <svg viewBox="..." xmlns="http://www.w3.org/2000/svg"> w opakowaniu <div class="schematic-box"><div class="schematic-tag">...</div><svg ...>...</svg></div> z ciemnym tłem (#000000) i jasnymi liniami (#38bdf8, #10b981, #fbbf24).
 5. Każdy krok obliczeń zamknij w <div class="calc-step"><div class="step-num">Krok ...</div>...</div>.
-6. Zamknij każde zadanie w tagu <article class="full-task"> z wyraźną ramką wyniku końcowego:
-   <div class="result-box"><div class="result-label">WYNIK KOŃCOWY</div><div class="result-val">$$...$$</div></div>.
+6. Zamknij każde zadanie w tagu <article class="full-task">. Ramka wyniku końcowego MUSI być PIERWSZYM elementem wewnątrz article (na samej górze, przed krokami):
+   <div class="result-box"><div class="result-label">WYNIK KOŃCOWY</div><div class="result-val">...</div></div>.
+7. W result-val pisz KRÓTKO (ekran zegarka ma ~280px szerokości). Odpowiedzi tekstowe pisz zwykłym tekstem (NIE w $$...$$ i NIE w \\text{}), każdą pozycję w osobnej linii <div>. Wzory tylko krótkie, inline $...$. Nigdy nie wkładaj długich zdań do LaTeX-a.
 """
 
 

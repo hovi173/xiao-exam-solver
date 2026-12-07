@@ -393,8 +393,25 @@
       color: #ffffff;
       margin: 6px 0;
     }
+    .result-val {
+      text-align: left;
+      font-size: 12.5px !important;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
     .result-val .katex {
-      font-size: 1.12em !important;
+      font-size: 1em !important;
+      white-space: normal !important;
+    }
+    .result-val .katex-display {
+      overflow-x: auto !important;
+      text-align: left !important;
+    }
+    .result-val .katex .base {
+      white-space: normal !important;
+      width: auto !important;
     }
     .result-check {
       background: #000000;
@@ -714,7 +731,18 @@
     // =========================================================================
     // RENDEROWANIE WZORÓW KATEX
     // =========================================================================
+    // Przenosi ramkę WYNIK KOŃCOWY na samą górę każdego zadania
+    function moveResultsToTop() {
+      document.querySelectorAll("#solutionsContainer .full-task").forEach(task => {
+        const box = task.querySelector(".result-box");
+        if (box && task.firstElementChild !== box) {
+          task.insertBefore(box, task.firstElementChild);
+        }
+      });
+    }
+
     function renderMath() {
+      moveResultsToTop();
       const target = document.getElementById("solutionsContainer") || document.body;
       if (window.renderMathInElement) {
         try {
